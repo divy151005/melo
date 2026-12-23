@@ -293,11 +293,12 @@ class _Group extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.7),
+    return Material(
+      color: Colors.white.withOpacity(0.7),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.glassBorder),
+        side: BorderSide(color: AppColors.glassBorder),
       ),
       child: Column(children: children),
     );
