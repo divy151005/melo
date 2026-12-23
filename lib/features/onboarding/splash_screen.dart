@@ -5,7 +5,7 @@ import '../../core/animations/motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/gradient_background.dart';
 import '../../core/widgets/melo_brand.dart';
-import 'privacy_intro_screen.dart';
+import '../home/home_shell.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -57,7 +57,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 600),
-          pageBuilder: (_, __, ___) => const PrivacyIntroScreen(),
+          pageBuilder: (_, __, ___) => const HomeShell(),
           transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
         ),
       );

@@ -6,15 +6,20 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/melo_brand.dart';
 import '../../core/widgets/melo_button.dart';
+import '../onboarding/privacy_intro_screen.dart';
 import '../preferences/intention_selection_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   void _start(BuildContext context) {
-    context.read<SessionState>().startNewSession();
+    final session = context.read<SessionState>();
+    session.startNewSession();
+    final nextScreen = (!session.ageConfirmed || session.myIdentity == null)
+        ? const PrivacyIntroScreen()
+        : const IntentionSelectionScreen();
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const IntentionSelectionScreen()),
+      MaterialPageRoute(builder: (_) => nextScreen),
     );
   }
 

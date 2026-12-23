@@ -61,7 +61,7 @@ class _PrivacyIntroScreenState extends State<PrivacyIntroScreen> {
     return MeloFlowScaffold(
       step: _page,
       totalSteps: _pages.length,
-      showBack: false,
+      showBack: true,
       child: Column(
         children: [
           Expanded(
