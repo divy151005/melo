@@ -23,11 +23,12 @@ class SubscriptionFailureScreen extends StatelessWidget {
 
     return MeloFlowScaffold(
       showBack: false,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpace.xl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpace.xl),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
             Container(
               width: 72,
               height: 72,
@@ -47,11 +48,12 @@ class SubscriptionFailureScreen extends StatelessWidget {
               onPressed: () => Navigator.of(context).maybePop(),
             ),
             const SizedBox(height: AppSpace.sm),
-            MeloSecondaryButton(
-              label: 'Back to MELO',
-              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
-            ),
-          ],
+              MeloSecondaryButton(
+                label: 'Back to MELO',
+                onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              ),
+            ],
+          ),
         ),
       ),
     );

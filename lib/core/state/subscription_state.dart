@@ -32,7 +32,13 @@ class SubscriptionState extends ChangeNotifier {
   bool _loadingEntitlement = false;
   bool _authBusy = false;
   bool _checkoutBusy = false;
+  bool _disposed = false;
   String? _errorMessage;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
 
   String? get accessToken => _accessToken;
   AuthUser? get user => _user;
@@ -309,6 +315,7 @@ class SubscriptionState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _authApi.dispose();
     _subApi.dispose();
     super.dispose();

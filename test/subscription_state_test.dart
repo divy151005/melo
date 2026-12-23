@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:melo/core/models/subscription_models.dart';
 import 'package:melo/core/state/subscription_state.dart';
 import 'package:melo/core/theme/app_theme.dart';
@@ -8,6 +9,10 @@ import 'package:melo/features/subscriptions/subscription_success_screen.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
   group('SubscriptionStatus & models', () {
     test('maps every backend status wire value to the expected label', () {
       expect(SubscriptionStatus.fromWire('FREE').defaultLabel, 'MELO Basic');
