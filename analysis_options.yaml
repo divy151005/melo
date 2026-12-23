@@ -1,0 +1,17 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Color.withOpacity is used throughout the prototype; newer Flutter
+    # prefers withValues(). Safe to migrate later with `dart fix --apply`.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    avoid_print: true
