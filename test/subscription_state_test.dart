@@ -87,6 +87,11 @@ void main() {
 
   group('Subscription UI screens', () {
     testWidgets('SubscriptionSuccessScreen renders Welcome to MELO Plus.', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final ent = SubscriptionEntitlement.fromJson({
         'tier': 'MELO Plus',
         'is_premium': true,
