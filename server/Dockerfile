@@ -5,7 +5,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py moderation.py questions.py store.py ./
+COPY main.py moderation.py questions.py store.py db.py auth.py rate_limit.py ./
+COPY subscriptions/ ./subscriptions/
+COPY migrations/ ./migrations/
 
 ENV PYTHONUNBUFFERED=1
 ENV PORT=8000

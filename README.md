@@ -75,3 +75,7 @@ backend phase. Extension UI currently lives in `conversation/widgets/`.
   that promise end to end (no logging, analytics or sync of that text).
 - Safety Center copy describes *intended* behaviour; make sure it matches what
   ships.
+
+## Subscriptions & Payments
+
+See [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md) for the MELO Basic / MELO Plus subscription architecture, Razorpay test-mode setup, webhook configuration, environment variables, and future Google Play / Apple StoreKit integration roadmaps.

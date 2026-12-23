@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 import os
 import time
 from typing import Any
@@ -11,6 +12,8 @@ from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnec
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from auth import router as auth_router
+from db import init_db
 from moderation import check_message
 from questions import get_question
 from store import (
@@ -20,10 +23,19 @@ from store import (
     MatchStore,
     RoomState,
 )
+from subscriptions.router import get_subscription_service, router as subscriptions_router
 
 DISCONNECT_GRACE_SECONDS = float(os.getenv("MELO_DISCONNECT_GRACE_SECONDS", "3.0"))
 
-app = FastAPI(title="MELO Conversation Server", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    get_subscription_service().seed_plans()
+    yield
+
+
+app = FastAPI(title="MELO Conversation Server", version="0.2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -31,6 +43,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(auth_router)
+app.include_router(subscriptions_router)
 
 store = MatchStore()
 

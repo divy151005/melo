@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/models/subscription_models.dart';
 import '../../core/state/session_state.dart';
+import '../../core/state/subscription_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/app_theme.dart';
+import '../subscriptions/melo_plus_landing_screen.dart';
+import '../subscriptions/subscription_auth_sheet.dart';
+import '../subscriptions/subscription_management_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -50,12 +55,33 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionState>();
+    final sub = context.watch<SubscriptionState>();
+    final ent = sub.entitlement;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpace.xl, AppSpace.lg, AppSpace.xl, AppSpace.xl),
       children: [
         Semantics(header: true, child: Text('Settings', style: AppTextStyles.h1)),
         const SizedBox(height: AppSpace.lg),
+        _MeloPlusCard(
+          statusLabel: sub.settingsStatusLabel,
+          status: ent.status,
+          isSignedIn: sub.isSignedIn,
+          loading: sub.loadingEntitlement,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ent.isPremium || sub.isSignedIn
+                    ? const SubscriptionManagementScreen()
+                    : const MeloPlusLandingScreen(),
+              ),
+            );
+          },
+          onRefresh: sub.isSignedIn
+              ? () => sub.refreshEntitlement(syncWithProvider: true)
+              : null,
+        ),
+        const SizedBox(height: AppSpace.md),
         _Group(children: [
           SwitchListTile.adaptive(
             value: session.reduceMotion,
@@ -79,11 +105,39 @@ class SettingsScreen extends StatelessWidget {
         _Group(children: [
           _Row(
             icon: Icons.person_outline_rounded,
-            label: 'Account',
-            onTap: () => _info(
-              context,
-              'Account',
-              'Your anonymous identity: ${session.myIdentity ?? 'not created yet'}.\n\nMELO never shows a real name, photo, phone number or exact location to other people.',
+            label: sub.isSignedIn ? 'Account (${sub.user!.email})' : 'Account',
+            onTap: () async {
+              if (!sub.isSignedIn) {
+                await showSubscriptionAuthSheet(
+                  context,
+                  reason: 'Sign in or create a private MELO account to sync MELO Plus across devices.',
+                );
+                return;
+              }
+              _info(
+                context,
+                'Account',
+                'Signed in as: ${sub.user!.email} (private — never shown in chats).\n\nYour anonymous chat identity: ${session.myIdentity ?? 'not created yet'}.',
+              );
+            },
+          ),
+          if (sub.isSignedIn)
+            _Row(
+              icon: Icons.logout_rounded,
+              label: 'Sign out',
+              onTap: () async {
+                await sub.signOut();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Signed out of your billing account.')),
+                );
+              },
+            ),
+          _Row(
+            icon: Icons.auto_awesome_outlined,
+            label: 'Explore MELO Plus',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MeloPlusLandingScreen()),
             ),
           ),
           _Row(
@@ -114,11 +168,121 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: AppSpace.xl),
         Center(
           child: Text(
-            'MELO prototype 0.1.0 · mock data only',
+            'MELO 0.1.0',
             style: AppTextStyles.caption,
           ),
         ),
       ],
+    );
+  }
+}
+
+class _MeloPlusCard extends StatelessWidget {
+  const _MeloPlusCard({
+    required this.statusLabel,
+    required this.status,
+    required this.isSignedIn,
+    required this.loading,
+    required this.onTap,
+    this.onRefresh,
+  });
+
+  final String statusLabel;
+  final SubscriptionStatus status;
+  final bool isSignedIn;
+  final bool loading;
+  final VoidCallback onTap;
+  final VoidCallback? onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = status == SubscriptionStatus.active;
+    final badgeColor = isActive
+        ? AppColors.success
+        : (status == SubscriptionStatus.pending || status == SubscriptionStatus.pastDue)
+            ? AppColors.warning
+            : AppColors.violet;
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: isActive
+            ? const LinearGradient(colors: AppColors.brandGradient)
+            : LinearGradient(
+                colors: [
+                  Colors.white.withOpacity(0.85),
+                  AppColors.lavenderSoft.withOpacity(0.55),
+                ],
+              ),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: isActive ? Colors.transparent : AppColors.glassBorder,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.md),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  color: isActive ? Colors.white : AppColors.violet,
+                  size: 26,
+                ),
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'MELO Plus',
+                        style: AppTextStyles.h3.copyWith(
+                          color: isActive ? Colors.white : AppColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        statusLabel,
+                        style: AppTextStyles.caption.copyWith(
+                          color: isActive ? Colors.white.withOpacity(0.92) : badgeColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (loading)
+                  SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: isActive ? Colors.white : AppColors.violet,
+                    ),
+                  )
+                else if (onRefresh != null)
+                  IconButton(
+                    tooltip: 'Refresh subscription status',
+                    icon: Icon(
+                      Icons.refresh_rounded,
+                      color: isActive ? Colors.white : AppColors.inkSoft,
+                      size: 20,
+                    ),
+                    onPressed: onRefresh,
+                  ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: isActive ? Colors.white : AppColors.inkFaint,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
