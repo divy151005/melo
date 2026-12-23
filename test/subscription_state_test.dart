@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:melo/core/models/subscription_models.dart';
+import 'package:melo/core/state/session_state.dart';
 import 'package:melo/core/state/subscription_state.dart';
 import 'package:melo/core/theme/app_theme.dart';
 import 'package:melo/features/subscriptions/subscription_failure_screen.dart';
@@ -103,8 +104,11 @@ void main() {
       });
 
       await tester.pumpWidget(
-        ChangeNotifierProvider(
-          create: (_) => SubscriptionState(),
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => SessionState()),
+            ChangeNotifierProvider(create: (_) => SubscriptionState()),
+          ],
           child: MaterialApp(
             theme: AppTheme.light,
             home: SubscriptionSuccessScreen(entitlement: ent),
@@ -121,11 +125,14 @@ void main() {
 
     testWidgets('SubscriptionFailureScreen renders friendly cancelled message', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: const SubscriptionFailureScreen(
-            cancelled: true,
-            message: 'You closed checkout before completing payment.',
+        ChangeNotifierProvider(
+          create: (_) => SessionState(),
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const SubscriptionFailureScreen(
+              cancelled: true,
+              message: 'You closed checkout before completing payment.',
+            ),
           ),
         ),
       );
